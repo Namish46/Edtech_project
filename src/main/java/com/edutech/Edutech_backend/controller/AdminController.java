@@ -55,6 +55,19 @@ public class AdminController{
         userRepository.save(newAdmin);
         return ResponseEntity.ok("Admin created successfully with id: " + newAdmin.getId());
     }
+    // DELETE /api/admins?adminId=2
+    @DeleteMapping
+    public ResponseEntity<?> deleteAdmin(@RequestParam("adminId") Long id) {
+        return userRepository.findById(id)
+                .map(admin -> {
+                    if (admin.getRole() != Role.ADMIN) {
+                        return ResponseEntity.badRequest().body("Cannot delete non-admin user");
+                    }
+                    userRepository.delete(admin);
+                    return ResponseEntity.ok("Admin deleted successfully");
+                })
+                .orElse(ResponseEntity.notFound().build());
+    }
 
 
 }
