@@ -1,0 +1,46 @@
+package com.edutech.Edutech_backend.controller;
+
+import com.edutech.Edutech_backend.dto.StudentRequest;
+import com.edutech.Edutech_backend.entity.Role;
+import com.edutech.Edutech_backend.entity.User;
+import com.edutech.Edutech_backend.repository.UserRepository;
+import lombok.RequiredArgsConstructor;
+import org.springframework.http.ResponseEntity;
+import org.springframework.security.access.prepost.PreAuthorize;
+import org.springframework.security.crypto.password.PasswordEncoder;
+import org.springframework.web.bind.annotation.*;
+
+import java.time.LocalDateTime;
+
+@RestController
+@RequestMapping("/api/admin/students") // Admin path
+@RequiredArgsConstructor
+public class StudentController {
+
+    private final UserRepository userRepository;
+    private final PasswordEncoder passwordEncoder;
+
+    // Add Student API
+    @PostMapping("/add")
+    @PreAuthorize("hasRole('ADMIN')")
+    public ResponseEntity<?> addStudent(@RequestBody StudentRequest request) {
+        if (userRepository.findByEmail(request.getEmail()).isPresent()) {
+            return ResponseEntity.badRequest().body("Email already exists");
+        }
+
+        User student = User.builder()
+                .fullName(request.getFullName())
+                .email(request.getEmail())
+                .password(passwordEncoder.encode(request.getPassword()))
+                .role(Role.STUDENT)
+                .className(request.getClassName())
+                .schoolName(request.getSchoolName())
+                .createdAt(LocalDateTime.now())
+                .build();
+
+        userRepository.save(student);
+
+        // Email sending will be added later
+        return ResponseEntity.ok("Student onboarded successfully");
+    }
+}

@@ -55,7 +55,7 @@ public class AdminController{
         userRepository.save(newAdmin);
         return ResponseEntity.ok("Admin created successfully with id: " + newAdmin.getId());
     }
-    // DELETE /api/admins?adminId=2
+    // DELETE /api/admins?adminId=
     @DeleteMapping
     public ResponseEntity<?> deleteAdmin(@RequestParam("adminId") Long id) {
         return userRepository.findById(id)
