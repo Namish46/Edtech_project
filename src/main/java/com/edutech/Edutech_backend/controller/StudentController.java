@@ -9,14 +9,13 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.web.bind.annotation.*;
-
 import java.time.LocalDateTime;
+import java.util.List;
 
 @RestController
 @RequestMapping("/api/admin/students") // Admin path
 @RequiredArgsConstructor
-public class StudentController {
-
+public class StudentController{
     private final UserRepository userRepository;
     private final PasswordEncoder passwordEncoder;
 
@@ -27,7 +26,6 @@ public class StudentController {
         if (userRepository.findByEmail(request.getEmail()).isPresent()) {
             return ResponseEntity.badRequest().body("Email already exists");
         }
-
         User student = User.builder()
                 .fullName(request.getFullName())
                 .email(request.getEmail())
@@ -37,10 +35,14 @@ public class StudentController {
                 .schoolName(request.getSchoolName())
                 .createdAt(LocalDateTime.now())
                 .build();
-
         userRepository.save(student);
-
-        // Email sending will be added later
         return ResponseEntity.ok("Student onboarded successfully");
     }
+    //GET ALL STUDENTS
+    @GetMapping
+    public List<User> getAllStudents() {
+        return userRepository.findByRole(Role.STUDENT);
+    }
+
+
 }
