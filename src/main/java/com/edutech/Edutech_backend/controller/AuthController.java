@@ -29,23 +29,34 @@ public class AuthController{
         User savedUser = userRepository.save(user);
         return ResponseEntity.ok("Admin created successfully with id: " + savedUser.getId());
     }
-
-    //LOGIN ROUTE
     @PostMapping("/login")
-    public ResponseEntity<?> login(@RequestBody User user){
-        User existingUser = userRepository.findByEmail(user.getEmail())
-                .orElse(null);
-        if (existingUser == null) {
-            return ResponseEntity.badRequest().body("User not found");
+    public ResponseEntity<?> login(@RequestBody Map<String, String> request){
+        String email = request.get("email");
+        String password = request.get("password");
+        String role = request.get("role"); // ADMIN or STUDENT
+
+        if (email == null || password == null || role == null) {
+            return ResponseEntity.badRequest().body("Email, password, and role are required");
         }
-        if (!passwordEncoder.matches(user.getPassword(), existingUser.getPassword())) {
+
+        User existingUser = userRepository.findByEmail(email).orElse(null);
+        if (existingUser == null) return ResponseEntity.badRequest().body("User not found");
+
+        if (!existingUser.getRole().name().equalsIgnoreCase(role)) {
+            return ResponseEntity.status(403).body("Access denied for this role");
+        }
+
+        if (!passwordEncoder.matches(password, existingUser.getPassword())) {
             return ResponseEntity.badRequest().body("Invalid password");
         }
+
         String token = jwtService.generateToken(existingUser.getEmail(), existingUser.getRole().name());
+
         return ResponseEntity.ok(Map.of(
                 "token", token,
                 "email", existingUser.getEmail(),
                 "role", existingUser.getRole().name()
         ));
     }
+
 }

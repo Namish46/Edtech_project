@@ -29,6 +29,7 @@ public class SecurityConfig {
                 .authorizeHttpRequests(auth -> auth
                         .requestMatchers("/api/auth/**").permitAll()   // login, register
                         .requestMatchers("/api/admin/**").hasRole("ADMIN")  // admin APIs
+                        .requestMatchers("/api/student/**").hasRole("STUDENT")  // student APIs
                         .anyRequest().authenticated()  // everything else needs auth
                 )
                 .addFilterBefore(jwtAuthFilter, UsernamePasswordAuthenticationFilter.class);
