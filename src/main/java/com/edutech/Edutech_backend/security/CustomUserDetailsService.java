@@ -2,21 +2,32 @@ package com.edutech.Edutech_backend.security;
 
 import com.edutech.Edutech_backend.entity.User;
 import com.edutech.Edutech_backend.repository.UserRepository;
-import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.security.core.userdetails.*;
+import lombok.RequiredArgsConstructor;
+import org.springframework.security.core.authority.SimpleGrantedAuthority;
+import org.springframework.security.core.userdetails.UserDetails;
+import org.springframework.security.core.userdetails.UserDetailsService;
+import org.springframework.security.core.userdetails.UsernameNotFoundException;
 import org.springframework.stereotype.Service;
 
+import java.util.Collections;
+
 @Service
-public class CustomUserDetailsService implements UserDetailsService{
-    @Autowired
-    private UserRepository userRepository;
+@RequiredArgsConstructor
+public class CustomUserDetailsService implements UserDetailsService {
+
+    private final UserRepository userRepository;
+
     @Override
-    public UserDetails loadUserByUsername(String email) throws UsernameNotFoundException{
-        com.edutech.Edutech_backend.entity.User userEntity = userRepository.findByEmail(email)
-                .orElseThrow(() -> new UsernameNotFoundException("User not found"));
-        return org.springframework.security.core.userdetails.User.withUsername(userEntity.getEmail())
-                .password(userEntity.getPassword())
-                .roles(userEntity.getRole().name())
-                .build();
+    public UserDetails loadUserByUsername(String email) throws UsernameNotFoundException {
+        User user = userRepository.findByEmail(email)
+                .orElseThrow(() -> new UsernameNotFoundException("User not found with email: " + email));
+
+        // Map your Role enum to Spring Security authorities
+        String roleName = "ROLE_" + user.getRole().name(); // e.g., ROLE_ADMIN, ROLE_STUDENT
+        return new org.springframework.security.core.userdetails.User(
+                user.getEmail(),
+                user.getPassword(),
+                Collections.singletonList(new SimpleGrantedAuthority(roleName))
+        );
     }
 }
