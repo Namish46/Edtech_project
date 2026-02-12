@@ -52,4 +52,27 @@ public class SyllabusController{
         Material material = materialService.uploadMaterial(className, subjectName, file);
         return ResponseEntity.ok(material);
     }
+    // Delete material by ID
+    @DeleteMapping("/materials/delete")
+    @PreAuthorize("hasRole('ADMIN')")
+    public ResponseEntity<?> deleteMaterial(@RequestParam Long id) {
+        materialService.deleteMaterial(id);
+        return ResponseEntity.ok("Material deleted successfully");
+    }
+    @PutMapping("/materials/update")
+    @PreAuthorize("hasRole('ADMIN')")
+    public ResponseEntity<?> updateMaterialDisplayName(
+            @RequestParam Long id,
+            @RequestParam String displayName) {
+
+        Material updatedMaterial = materialService.updateMaterialDisplayName(id, displayName);
+        return ResponseEntity.ok(updatedMaterial);
+    }
+    // Search materials by file name
+    @GetMapping("/materials/search")
+    @PreAuthorize("hasRole('ADMIN')")
+    public List<MaterialDTO> searchMaterials(@RequestParam String fileName) {
+        return materialService.searchMaterialsByFileName(fileName);
+    }
+
 }

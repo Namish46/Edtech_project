@@ -9,4 +9,6 @@ import java.util.List;
 @Repository
 public interface MaterialRepository extends JpaRepository<Material, Long> {
     List<Material> findByClassName(String className);
+    List<Material> findByDisplayNameContainingIgnoreCase(String fileName);
+
 }

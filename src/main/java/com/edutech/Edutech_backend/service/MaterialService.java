@@ -58,4 +58,36 @@ public class MaterialService {
             throw new RuntimeException("Failed to upload file: " + e.getMessage());
         }
     }
+    public void deleteMaterial(Long id) {
+        Material material = materialRepository.findById(id)
+                .orElseThrow(() -> new RuntimeException("Material not found with id: " + id));
+        // Delete the file from disk
+        File file = new File(material.getFilePath());
+        if (file.exists()) {
+            file.delete();
+        }
+        materialRepository.delete(material);
+    }
+    // Edit material display name
+    public Material updateMaterialDisplayName(Long id, String newDisplayName) {
+        Material material = materialRepository.findById(id)
+                .orElseThrow(() -> new RuntimeException("Material not found with id: " + id));
+
+        material.setDisplayName(newDisplayName);
+        return materialRepository.save(material);
+    }
+
+    public List<MaterialDTO> searchMaterialsByFileName(String fileName) {
+        return materialRepository.findByDisplayNameContainingIgnoreCase(fileName)
+                .stream()
+                .map(material -> new MaterialDTO(
+                        material.getSubjectName(),
+                        material.getDisplayName(),
+                        material.getSize(),
+                        material.getFilePath()
+                ))
+                .collect(Collectors.toList());
+    }
+
+
 }
