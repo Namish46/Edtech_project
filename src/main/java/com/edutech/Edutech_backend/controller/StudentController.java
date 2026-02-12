@@ -39,10 +39,24 @@ public class StudentController{
         return ResponseEntity.ok("Student onboarded successfully");
     }
     //GET ALL STUDENTS
+    @PreAuthorize("hasRole('ADMIN')")
     @GetMapping
     public List<User> getAllStudents() {
         return userRepository.findByRole(Role.STUDENT);
     }
+    // DELETE Student by ID
+    @DeleteMapping("/delete/{id}")
+    @PreAuthorize("hasRole('ADMIN')")
+    public ResponseEntity<?> deleteStudent(@PathVariable Long id) {
+        return userRepository.findById(id).map(student -> {
+            if (student.getRole() != Role.STUDENT) {
+                return ResponseEntity.badRequest().body("Cannot delete non-student user");
+            }
+            userRepository.delete(student);
+            return ResponseEntity.ok("Student deleted successfully");
+        }).orElse(ResponseEntity.notFound().build());
+    }
+
 
 
 }
