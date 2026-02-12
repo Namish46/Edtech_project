@@ -56,7 +56,10 @@ public class StudentController{
             return ResponseEntity.ok("Student deleted successfully");
         }).orElse(ResponseEntity.notFound().build());
     }
-
-
-
+    // Search student by name
+    @GetMapping("/search")
+    @PreAuthorize("hasRole('ADMIN')")
+    public List<User> searchStudents(@RequestParam String name) {
+        return userRepository.findByRoleAndFullNameContainingIgnoreCase(Role.STUDENT, name);
+    }
 }

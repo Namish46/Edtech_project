@@ -12,5 +12,5 @@ import java.util.Optional;
 public interface UserRepository extends JpaRepository<User, Long> {
     Optional<User> findByEmail(String email);
     List<User> findByRole(Role role);
-    List<User> findByFullNameContainingIgnoreCaseAndRole(String name, Role role);
+    List<User> findByRoleAndFullNameContainingIgnoreCase(Role role, String fullName);
 }
