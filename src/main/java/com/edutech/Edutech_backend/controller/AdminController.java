@@ -11,14 +11,12 @@ import org.springframework.web.bind.annotation.*;
 import java.util.List;
 import java.util.Map;
 import java.util.stream.Collectors;
-
 @RestController
 @RequestMapping("/api/admins")
 public class AdminController{
     @Autowired
     private UserRepository userRepository;
-    public AdminController(PasswordEncoder passwordEncoder) {
-        this.passwordEncoder = passwordEncoder;
+    public AdminController(PasswordEncoder passwordEncoder) {this.passwordEncoder = passwordEncoder;
     }
     // GET ALL ADMINS
     @GetMapping
@@ -68,6 +66,4 @@ public class AdminController{
                 })
                 .orElse(ResponseEntity.notFound().build());
     }
-
-
 }

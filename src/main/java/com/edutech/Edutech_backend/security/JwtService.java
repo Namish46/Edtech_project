@@ -6,8 +6,12 @@ import org.springframework.beans.factory.annotation.Value;
 import org.springframework.security.core.userdetails.UserDetails;
 import org.springframework.stereotype.Service;
 
+import javax.crypto.Cipher;
 import javax.crypto.SecretKey;
 import java.util.Date;
+
+import static javax.crypto.Cipher.SECRET_KEY;
+
 @Service
 public class JwtService{
     private final SecretKey key;
@@ -56,4 +60,18 @@ public class JwtService{
                 .getBody()
                 .get("role", String.class);
     }
+    // Generate password reset token
+    public String generatePasswordResetToken(Object user) {
+        String email = (user instanceof com.edutech.Edutech_backend.entity.User)
+                ? ((com.edutech.Edutech_backend.entity.User) user).getEmail()
+                : "unknown";
+
+        return Jwts.builder()
+                .setSubject(email)
+                .setIssuedAt(new Date())
+                .setExpiration(new Date(System.currentTimeMillis() + 1000 * 60 * 15)) // 15 min
+                .signWith(SignatureAlgorithm.HS256, String.valueOf(Cipher.SECRET_KEY))
+                .compact();
+
+}
 }

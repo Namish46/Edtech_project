@@ -16,7 +16,7 @@ import java.util.List;
 @RequestMapping("/api/admin/syllabus")
 @RequiredArgsConstructor
 public class SyllabusController{
-    private final MaterialService materialService; // Spring injects instance
+    private final MaterialService materialService;
     private final SubjectService subjectService;
 
     // Get all subjects for a class

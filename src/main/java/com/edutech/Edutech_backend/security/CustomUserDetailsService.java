@@ -23,7 +23,7 @@ public class CustomUserDetailsService implements UserDetailsService {
                 .orElseThrow(() -> new UsernameNotFoundException("User not found with email: " + email));
 
         // Map your Role enum to Spring Security authorities
-        String roleName = "ROLE_" + user.getRole().name(); // e.g., ROLE_ADMIN, ROLE_STUDENT
+        String roleName = "ROLE_" + user.getRole().name();
         return new org.springframework.security.core.userdetails.User(
                 user.getEmail(),
                 user.getPassword(),

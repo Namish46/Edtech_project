@@ -20,13 +20,18 @@ public class JwtAuthFilter extends OncePerRequestFilter {
     private JwtService jwtService;
 
     @Override
-    protected void doFilterInternal(HttpServletRequest request, HttpServletResponse response, FilterChain filterChain) throws ServletException, IOException {
+    protected void doFilterInternal(HttpServletRequest request, HttpServletResponse response, FilterChain filterChain)
+            throws ServletException, IOException {
+
         String authHeader = request.getHeader("Authorization");
-        if (authHeader != null && authHeader.startsWith("Bearer ")) {
+        if (authHeader == null || !authHeader.startsWith("Bearer ")) {
+            System.out.println("No Authorization header or wrong prefix: " + authHeader);
+        } else {
             String token = authHeader.substring(7);
             if (jwtService.validateToken(token)) {
                 String email = jwtService.extractUsername(token);
                 String role = jwtService.extractRole(token);
+                System.out.println("JWT valid: email=" + email + ", role=" + role);
 
                 UsernamePasswordAuthenticationToken authToken =
                         new UsernamePasswordAuthenticationToken(
@@ -36,9 +41,13 @@ public class JwtAuthFilter extends OncePerRequestFilter {
                         );
                 authToken.setDetails(new WebAuthenticationDetailsSource().buildDetails(request));
                 SecurityContextHolder.getContext().setAuthentication(authToken);
+            } else {
+                System.out.println("JWT invalid: " + token);
             }
         }
+
         filterChain.doFilter(request, response);
     }
 }
+
 
