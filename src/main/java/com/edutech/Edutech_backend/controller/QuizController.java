@@ -1,33 +1,35 @@
 package com.edutech.Edutech_backend.controller;
 
-import com.edutech.Edutech_backend.entity.QuizQuestion;
+import com.edutech.Edutech_backend.dto.QuizRequest;
+import com.edutech.Edutech_backend.entity.Quiz;
 import com.edutech.Edutech_backend.service.QuizService;
-import lombok.RequiredArgsConstructor;
-import org.springframework.http.ResponseEntity;
-import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
 
 @RestController
-@RequestMapping("/api/admin/quiz")
-@RequiredArgsConstructor
+@RequestMapping("/api/admin/quizzes")
+@CrossOrigin
 public class QuizController {
 
     private final QuizService quizService;
 
-    // Admin adds a question
-    @PostMapping("/add")
-    @PreAuthorize("hasRole('ADMIN')")
-    public ResponseEntity<?> addQuiz(@RequestBody QuizQuestion question) {
-        QuizQuestion saved = quizService.addQuestion(question);
-        return ResponseEntity.ok(saved);
+    public QuizController(QuizService quizService) {
+        this.quizService = quizService;
     }
 
-    // Admin or student fetches all questions
-    @GetMapping("/all")
-    public ResponseEntity<List<QuizQuestion>> getAllQuestions() {
-        List<QuizQuestion> questions = quizService.getAllQuestions();
-        return ResponseEntity.ok(questions);
+    @PostMapping
+    public Quiz createQuiz(@RequestBody QuizRequest request) {
+        return quizService.createQuiz(request);
+    }
+
+    @GetMapping("/class/{className}")
+    public List<Quiz> getByClass(@PathVariable String className) {
+        return quizService.getByClass(className);
+    }
+
+    @DeleteMapping("/{id}")
+    public void deleteQuiz(@PathVariable Long id) {
+        quizService.deleteQuiz(id);
     }
 }

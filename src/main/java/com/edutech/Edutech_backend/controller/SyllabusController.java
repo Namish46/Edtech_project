@@ -56,6 +56,17 @@ public class SyllabusController{
         materialService.deleteMaterial(id);
         return ResponseEntity.ok("Material deleted successfully");
     }
+    @DeleteMapping("/materials/delete-by-name")
+    @PreAuthorize("hasRole('ADMIN')")
+    public ResponseEntity<?> deleteMaterialByName(
+            @RequestParam String className,
+            @RequestParam String subjectName,
+            @RequestParam String fileName) {
+
+        materialService.deleteMaterialByName(className, subjectName, fileName);
+        return ResponseEntity.ok("  Material deleted successfully (by name)");
+    }
+
     @PutMapping("/materials/update")
     @PreAuthorize("hasRole('ADMIN')")
     public ResponseEntity<?> updateMaterialDisplayName(
@@ -70,5 +81,6 @@ public class SyllabusController{
     public List<MaterialDTO> searchMaterials(@RequestParam String fileName) {
         return materialService.searchMaterialsByFileName(fileName);
     }
+
 
 }

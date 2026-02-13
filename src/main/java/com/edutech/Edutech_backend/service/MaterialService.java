@@ -28,6 +28,7 @@ public class MaterialService {
         return materialRepository.findByClassName(className)
                 .stream()
                 .map(material -> new MaterialDTO(
+                        material.getId(),
                         material.getSubjectName(),
                         material.getDisplayName(),
                         material.getSize(),
@@ -81,6 +82,7 @@ public class MaterialService {
         return materialRepository.findByDisplayNameContainingIgnoreCase(fileName)
                 .stream()
                 .map(material -> new MaterialDTO(
+                        material.getId(),
                         material.getSubjectName(),
                         material.getDisplayName(),
                         material.getSize(),
@@ -88,6 +90,20 @@ public class MaterialService {
                 ))
                 .collect(Collectors.toList());
     }
+    public void deleteMaterialByName(String className, String subjectName, String displayName) {
+
+        Material material = materialRepository
+                .findByClassNameAndSubjectNameAndDisplayName(className, subjectName, displayName)
+                .orElseThrow(() -> new RuntimeException("Material not found"));
+
+        File file = new File(material.getFilePath());
+        if (file.exists()) {
+            file.delete();
+        }
+
+        materialRepository.delete(material);
+    }
+
 
 
 }

@@ -1,5 +1,6 @@
 package com.edutech.Edutech_backend.security;
 
+import com.edutech.Edutech_backend.entity.User;
 import io.jsonwebtoken.*;
 import io.jsonwebtoken.security.Keys;
 import org.springframework.beans.factory.annotation.Value;
@@ -60,18 +61,16 @@ public class JwtService{
                 .getBody()
                 .get("role", String.class);
     }
-    // Generate password reset token
-    public String generatePasswordResetToken(Object user) {
-        String email = (user instanceof com.edutech.Edutech_backend.entity.User)
-                ? ((com.edutech.Edutech_backend.entity.User) user).getEmail()
-                : "unknown";
 
+// Generate password reset token
+    public String generatePasswordResetToken(User user) {
         return Jwts.builder()
-                .setSubject(email)
-                .setIssuedAt(new Date())
-                .setExpiration(new Date(System.currentTimeMillis() + 1000 * 60 * 15)) // 15 min
-                .signWith(SignatureAlgorithm.HS256, String.valueOf(Cipher.SECRET_KEY))
+                .setSubject(user.getEmail())                       // user email as subject
+                .setIssuedAt(new Date())                           // issued now
+                .setExpiration(new Date(System.currentTimeMillis() + 1000 * 60 * 15)) // 15 min expiry
+                .claim("purpose", "password_reset")               // optional: mark token purpose
+                .signWith(key)                                    // use the same secret key
                 .compact();
+    }
 
-}
 }

@@ -5,6 +5,7 @@ import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.stereotype.Repository;
 
 import java.util.List;
+import java.util.Optional;
 
 @Repository
 public interface MaterialRepository extends JpaRepository<Material, Long> {
@@ -14,5 +15,10 @@ public interface MaterialRepository extends JpaRepository<Material, Long> {
     List<Material> findByClassNameAndSubjectName(String className, String subjectName);
 
     List<Material> findByDisplayNameContainingIgnoreCase(String fileName);
+    Optional<Material> findByClassNameAndSubjectNameAndDisplayName(
+            String className,
+            String subjectName,
+            String displayName
+    );
 
 }
